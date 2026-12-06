@@ -35,14 +35,14 @@
   };
   GB.avatar = function (bot) {
     var a = GB.el("div", { class: "avatar" });
-    a.style.background = /^#[0-9a-f]{6}$/i.test(bot.color || "") ? bot.color : "#3b3b46";
+    if (bot.accent) a.className += " accent";
     if (GB.safeImage(bot.image)) {
       var img = GB.el("img", { alt: "", width: "52", height: "52" });
       img.src = bot.image;
       a.appendChild(img);
     } else if (bot.emoji) {
       a.textContent = bot.emoji;
-      a.style.background = "#f1f1ee";
+      a.style.background = "#f5f5f7";
     } else {
       a.appendChild(GB.icon(bot.icon || "i-chat"));
     }
@@ -121,21 +121,13 @@
     S.projects.forEach(function (p) {
       var a = GB.el("a", { class: "bot-card proj", href: p.url, target: "_blank", rel: "noopener" }, [
         GB.el("div", { class: "bc-top" }, [
-          GB.avatar({ icon: p.icon, color: p.color }),
+          GB.avatar({ icon: p.icon }),
           GB.el("div", { style: "min-width:0" }, [GB.el("div", { class: "bc-name", text: p.name }), GB.el("div", { class: "host", text: p.host })])
         ]),
         GB.el("p", { class: "bc-blurb", text: p.blurb }),
         GB.el("span", { class: "go" }, [document.createTextNode("Open site "), GB.icon("i-external")])
       ]);
       grid.appendChild(a);
-    });
-  }
-  function renderTools() {
-    var tools = [["Grok", "i-spark"], ["GitHub Pages", "i-code"], ["Cloudflare", "i-globe"], ["Gmail", "i-mail"], ["Google Ads", "i-megaphone"],
-      ["LinkedIn", "i-in"], ["X", "i-chat"], ["Notion", "i-book"], ["Google Sheets", "i-ledger"], ["AutoCAD", "i-ruler"], ["SketchUp", "i-grid"], ["Ollama", "i-brain"]];
-    var track = document.getElementById("toolTrack");
-    for (var r = 0; r < 2; r++) tools.forEach(function (t) {
-      track.appendChild(GB.el("span", { class: "tool" }, [GB.icon(t[1]), document.createTextNode(t[0])]));
     });
   }
   function injectBotsJsonLd() {
@@ -166,8 +158,50 @@
     els.forEach(function (e) { io.observe(e); });
   }
 
+
+  /* ---- sticky section nav: highlight the section in view ---- */
+  function initSpy() {
+    var links = {};
+    document.querySelectorAll("[data-spy]").forEach(function (l) { links[l.getAttribute("data-spy")] = l; });
+    var ids = Object.keys(links), cur = "";
+    function pick() {
+      var y = window.innerHeight * 0.35, best = "";
+      ids.forEach(function (id) {
+        var e = document.getElementById(id); if (!e) return;
+        var r = e.getBoundingClientRect();
+        if (r.top <= y && r.bottom > y) best = id;
+      });
+      if (best !== cur) {
+        cur = best;
+        ids.forEach(function (id) { links[id].classList.toggle("active", id === cur); if (id === cur) links[id].setAttribute("aria-current", "true"); else links[id].removeAttribute("aria-current"); });
+      }
+    }
+    window.addEventListener("scroll", pick, { passive: true });
+    window.addEventListener("resize", pick);
+    pick();
+  }
+  /* ---- every CTA scrolls to the contact form and can preselect service / package ---- */
+  function initCtas() {
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-cta]");
+      if (!a) return;
+      if (window.GBContact) window.GBContact.preselect(a.getAttribute("data-service"), a.getAttribute("data-package"));
+    });
+  }
+  /* ---- mobile bottom bar: hide where it would cover a form ---- */
+  function initBar() {
+    var bar = document.getElementById("mbar");
+    if (!bar || !("IntersectionObserver" in window)) return;
+    var hidden = {};
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (x) { hidden[x.target.id] = x.isIntersecting; });
+      bar.classList.toggle("off", hidden.contact || hidden.build);
+    }, { threshold: 0.05 });
+    ["contact", "build"].forEach(function (id) { var e = document.getElementById(id); if (e) io.observe(e); });
+  }
+
   document.getElementById("yr").textContent = new Date().getFullYear();
-  renderTabs(); renderBots(); renderProjects(); renderTools(); injectBotsJsonLd(); initNav(); initReveal();
+  renderTabs(); renderBots(); renderProjects(); injectBotsJsonLd(); initNav(); initReveal(); initSpy(); initCtas(); initBar();
   document.getElementById("botSearch").addEventListener("input", function (e) { query = e.target.value; renderBots(); });
   document.getElementById("retiredNote").textContent = S.retiredNote || "";
 })();
