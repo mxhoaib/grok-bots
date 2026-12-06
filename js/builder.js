@@ -20,7 +20,7 @@
     s = s.replace(/[\u202A-\u202E\u2066-\u2069]/g, "");
     return s.trim().slice(0, max);
   }
-  function validCat(c) { return S.categories.some(function (x) { return x.id === c; }) ? c : "personal"; }
+  function validCat(c) { return S.categories.some(function (x) { return x.id === c; }) ? c : "productivity"; }
   function newId() { return "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function slug(s) { return (String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "grok-bot").slice(0, 40); }
   function colorFor(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0; return colors[Math.abs(h) % colors.length]; }
@@ -160,6 +160,7 @@
 
   /* ---- events ---- */
   S.categories.forEach(function (c) { f.cat.appendChild(GB.el("option", { value: c.id, text: c.label })); });
+  f.cat.value = "productivity";
   ["input", "change"].forEach(function (ev) {
     [f.name, f.desc, f.cat, f.emoji, f.inst, f.routine].forEach(function (i) { i.addEventListener(ev, renderPreview); });
   });
@@ -231,6 +232,17 @@
     r.onerror = function () { err.textContent = "Could not read that file."; };
     r.readAsText(file);
   });
+
+  /* Let the directory's "Edit in builder" button load a bot into the form. */
+  window.GBBuilder = {
+    load: function (o) {
+      var b = sanitize(o);
+      fillForm(b); showErrors({});
+      say("Loaded \u201C" + b.name + "\u201D from the directory. Edit it, then press Save to add it to your gallery.", true);
+      var sec = document.getElementById("build");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   renderPreview(); renderCommunity();
 })();
