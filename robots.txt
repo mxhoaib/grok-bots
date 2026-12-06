@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mxhoaib.github.io/grok-bots/sitemap.xml
