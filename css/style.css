@@ -579,3 +579,55 @@ dialog.modal{background:#050505;border-color:var(--line2);box-shadow:0 0 0 1px #
 .ph-links a{border:1px solid var(--line2);padding:5px 9px;text-decoration:none;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ink)}
 .ph-links a:hover{border-color:var(--accent);color:var(--accent)}
 @media (max-width:980px){.hero-art{justify-self:start;max-width:560px}}
+
+/* sticky header height: offer bar + nav (set in js/offers.js) */
+html{scroll-padding-top:var(--sticky-h,88px)}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* weekly offer bar */
+.offer-bar{background:#000;border-bottom:1px solid var(--line2);color:var(--ink)}
+.offer-inner{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:1200px;margin:0 auto;padding:8px 24px}
+.offer-kind{border:1px solid var(--accent-line);color:var(--accent);background:var(--accent-soft);padding:4px 8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;white-space:nowrap}
+.offer-copy{flex:1 1 220px;min-width:0;font-size:12px;letter-spacing:.02em;line-height:1.4;color:var(--ink)}
+.offer-count{display:flex;gap:6px;flex:none}
+.tchip{display:inline-flex;align-items:baseline;gap:3px;border:1px solid var(--line2);padding:4px 7px;background:#000;font-variant-numeric:tabular-nums}
+.tchip b{font-size:12.5px;font-weight:700;color:#fff;letter-spacing:.04em}
+.tchip abbr{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--ink3);font-weight:700}
+.offer-bar .btn{flex:none}
+.offer-terms-wrap{position:relative;flex:none}
+.offer-terms-btn{border:0;background:transparent;color:var(--ink3);font:inherit;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+.offer-terms-btn:hover,.offer-terms-btn[aria-expanded=true]{color:var(--ink)}
+.offer-terms{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(280px,70vw);margin:0;padding:10px 12px;border:1px solid var(--line2);background:#000;color:var(--ink2);font-size:11.5px;line-height:1.45;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+.offer-close{width:32px;height:32px;border-color:var(--line2)}
+.offer-close .ic{width:14px;height:14px}
+
+.pack-offer{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:22px 0 0;padding:12px 14px;border:1px solid var(--accent-line);background:#000}
+.pack-offer-label{border:1px solid var(--accent-line);color:var(--accent);padding:4px 8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;white-space:nowrap}
+.pack-offer #packOfferText{flex:1 1 200px;min-width:0;font-size:13px;color:var(--ink)}
+.pack-offer .link-cta{margin-top:0}
+
+.hero-tag{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(22px,3.2vw,36px);line-height:1.05;letter-spacing:.01em;margin:16px 0 0;max-width:22ch;text-wrap:balance}
+.hero-tag .o{color:var(--accent)}
+.hero-tag .w{color:#fff}
+.hero-sub{font-size:clamp(15px,1.7vw,18px);color:var(--ink);margin:12px 0 0;max-width:620px;line-height:1.5}
+
+@media (max-width:640px){
+  .offer-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"kind copy close" "count cta terms";padding:6px 12px;gap:6px 8px;align-items:center}
+  .offer-kind{grid-area:kind}
+  .offer-copy{grid-area:copy;flex:none;font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .offer-count{grid-area:count;order:unset}
+  .offer-bar .btn{grid-area:cta;order:unset;padding:7px 10px;font-size:10px}
+  .offer-terms-wrap{grid-area:terms;order:unset}
+  .offer-close{grid-area:close;order:unset;margin:0}
+  .tchip{padding:3px 5px}
+  .tchip b{font-size:11.5px}
+  .hero-tag{max-width:none;font-size:clamp(20px,7vw,28px);margin-top:10px}
+  .hero{padding-top:20px}
+  .hero-sub{margin-top:8px}
+  .hero .lead{margin-top:12px}
+  .cta-row.left{margin-top:16px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .tchip b{transition:none}
+}
