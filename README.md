@@ -1,18 +1,20 @@
 # Grok Bot Team: bot directory + custom bot teams
 
-Static site by Shoaib Hussan (D3DDD): a dark, searchable directory of ready-to-use Grok Bot templates
-(165 bots in 23 categories), a services/hire section with a mailto contact form, and a free
+Static site by Shoaib Hussan (D3DDD): a black, hairline-grid, monospace-labelled directory of ready-to-use Grok Bot
+templates (185 bots in 24 categories), including the featured **One-Person Company: 20-bot org chart** pack
+(4 divisions x 5 bots, human-gated), a services/hire section with a mailto contact form, and a free
 "build your own bot" tool. Plain HTML, CSS and JS. No build step, no backend, no external requests.
 
 ## Files
 
 - `index.html`: page, SVG icon sprite, install modal, SEO meta and JSON-LD
-- `css/style.css`: dark theme
+- `css/style.css`: the design: pure black, thin gray hairlines, orange accent, division colours (orange, blue, purple, green)
 - `js/bots.js`: **the bot data. Edit this to add, remove or reword bots and categories**
 - `js/app.js`: directory (search, category filter, sort, hash deep links), install modal, My bots, nav
 - `js/builder.js`: builder form, localStorage gallery, .json export/import
 - `js/contact.js`: contact form (opens a pre-filled mailto to info@d3ddd.com)
-- `assets/`: favicon, apple-touch icon, `og.png` (dark social card)
+- `assets/`: favicon, apple-touch icon, `og.png` (social card), `shoaib.webp` (grayscale hero portrait, transparent cutout, ~900px tall)
+- `assets/fonts/`: self-hosted Latin subsets of Barlow Condensed (700, 800; headlines) and JetBrains Mono (400, 500, 700; UI labels), both SIL Open Font License 1.1. No Google Fonts requests.
 
 ## Adding a bot
 
@@ -32,10 +34,18 @@ The system prompt, `.json` and `.md` setups are generated from these fields plus
 Keep descriptions honest: no user counts, ratings, testimonials or client names, and no phone numbers.
 Bots listed in `FEATURED` (top of the `GBADD` helper) show the "Built by Shoaib" badge; everything else is a template.
 
+## The One-Person Company pack
+
+- Category id `opc` (first category). The 20 bots are in `SITE.pack.divisions` (division number, label, colour, bot names) and their rows live in the `GBADD("opc", [...])` block. Bot ids are prefixed `opc-`.
+- The org-chart table (`#orgGrid`) is rendered from that data. Each row opens the bot's install modal.
+- "Install whole pack" (`#pack` deep link, `#packModal`): Copy pack, download `one-person-company-pack.json` (`format: "grok-bot-team"`, 20 bots) or `.md`, or add all 20 to My bots.
+- Every pack setup tells the bot to get human approval before anything is sent, paid, published, deployed or deleted, and to report back with TASK, STATUS, OUTPUT, NEEDS APPROVAL.
+- The pack bots are ready-to-use templates. "24/7 cloud VM" describes the intended setup; nothing is hosted by this site.
+
 ## Behaviour
 
 - Search matches name, purpose, bullets and category. Counts in the category list follow the search.
-- Deep links: `#bots/<category-id>` (for example `#bots/science`, `#bots/featured`, `#bots/mine`) and `#bot/<bot-id>` opens a bot's install modal.
+- Deep links: `#bots/<category-id>` (for example `#bots/science`, `#bots/featured`, `#bots/mine`) and `#bot/<bot-id>` opens a bot's install modal, `#pack` opens the pack modal and `#org` scrolls to the org chart.
 - Install modal: instructions to paste, suggested routines, Copy setup, Download .json / .md, Add to my bots, Edit in builder.
 - My bots is saved in `localStorage` key `gbt.myteam.v1`; builder bots in `gbt.community.v1`. Nothing leaves the browser.
 - Bot file format: `{"format":"grok-bot","version":1,"name","description","category","emoji","image","instructions","skills":[],"routines"}`.
