@@ -13,6 +13,7 @@ templates (185 bots in 24 categories), including the featured **One-Person Compa
 - `js/app.js`: directory (search, category filter, sort, hash deep links), install modal, My bots, nav
 - `js/builder.js`: builder form, localStorage gallery, .json export/import
 - `js/contact.js`: contact form (opens a pre-filled mailto to info@d3ddd.com)
+- `js/offers.js`: weekly offer bar (rotates sale / bonus / launch pricing by ISO week, Dubai time)
 - `assets/`: favicon, apple-touch icon, `og.png` (social card), `shoaib.webp` (grayscale hero portrait, transparent cutout, ~900px tall)
 - `assets/fonts/`: self-hosted Latin subsets of Barlow Condensed (700, 800; headlines) and JetBrains Mono (400, 500, 700; UI labels), both SIL Open Font License 1.1. No Google Fonts requests.
 
@@ -48,6 +49,15 @@ Bots listed in `FEATURED` (top of the `GBADD` helper) show the "Built by Shoaib"
 - Deep links: `#bots/<category-id>` (for example `#bots/science`, `#bots/featured`, `#bots/mine`) and `#bot/<bot-id>` opens a bot's install modal, `#pack` opens the pack modal and `#org` scrolls to the org chart.
 - Install modal: instructions to paste, suggested routines, Copy setup, Download .json / .md, Add to my bots, Edit in builder.
 - My bots is saved in `localStorage` key `gbt.myteam.v1`; builder bots in `gbt.community.v1`. Nothing leaves the browser.
+## Weekly offers
+
+Edit the top of `js/offers.js`:
+
+- `DISCOUNT_PERCENT` — currently `20`. Used by the SALE offer copy and the "Claim offer" prefill (`Offer: 20% off, week of …`).
+- `OFFERS` — the rotating list. One offer is shown each ISO week (Monday–Sunday, Asia/Dubai): `OFFERS[(isoWeek - 1) % OFFERS.length]`. Each item has `id`, `kind` (the chip label), `label()` (short name used in the contact prefill) and `text()` (the sentence in the bar).
+- The countdown ends at Sunday 23:59:59 Dubai time (UTC+4), then the next week's offer starts on its own. Closing the bar hides it for that week only (`localStorage` key `gb-offer-hide:YYYY-Www`).
+- "Claim offer" scrolls to the contact form and pre-fills the message (and the email subject) with the offer name and week. Terms: bookings confirmed by Sunday 23:59 Dubai time, one offer per client. Do not add fake stock counts, fake reset timers or invented original prices.
+
 - Bot file format: `{"format":"grok-bot","version":1,"name","description","category","emoji","image","instructions","skills":[],"routines"}`.
 
 Preview locally: `python3 -m http.server` then open http://localhost:8000
