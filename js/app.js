@@ -36,7 +36,8 @@
     return typeof src === "string" && src.length < 400000 && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(src);
   };
   GB.avatar = function (bot) {
-    var a = GB.el("div", { class: "avatar" + (bot.featured ? " feat" : "") });
+    var a = GB.el("div", { class: "avatar" + (bot.featured ? " feat" : "") + (bot.px ? " px" : "") });
+    if (bot.color) a.style.color = bot.color;
     if (GB.safeImage(bot.image)) {
       var img = GB.el("img", { alt: "", width: "52", height: "52" });
       img.src = bot.image;
@@ -164,6 +165,15 @@
     return b;
   });
   var byId = {}; bots.forEach(function (b) { byId[b.id] = b; });
+  var DIVCOL = { orange: "#ff6a1a", blue: "#4f9bff", purple: "#b36bff", green: "#3ddc84" };
+  var packBots = [];
+  S.pack.divisions.forEach(function (d) {
+    d.items = d.bots.map(function (n, i) {
+      var b = bots.filter(function (x) { return x.cat === "opc" && x.label === n; })[0];
+      b.div = d; b.divNo = i + 1; b.hay += " " + d.label.toLowerCase() + " pack org chart";
+      packBots.push(b); return b;
+    });
+  });
 
   /* ---- my bots (localStorage) ---- */
   function loadMine() {
@@ -249,12 +259,13 @@
   function dirCard(b) {
     var tags = GB.el("div", { class: "bc-tags" });
     if (b.featured) tags.appendChild(GB.el("span", { class: "tag feat", text: "Built by Shoaib" }));
+    else if (b.div) tags.appendChild(GB.el("span", { class: "tag div-" + b.div.color, text: "[" + b.div.n + "] " + b.div.label }));
     else tags.appendChild(GB.el("span", { class: "tag tpl", text: "Ready-to-use template" }));
     if (b.paused) tags.appendChild(GB.el("span", { class: "tag paused", text: "Paused" }));
     var save = GB.el("button", { type: "button", class: "icon-btn", "data-save": b.id, "data-act": "save", "aria-pressed": "false" });
     var card = GB.el("article", { class: "bot-card", "data-id": b.id }, [
       GB.el("div", { class: "bc-top" }, [
-        GB.avatar({ icon: b.icon || (catById[b.cat] && catById[b.cat].icon), featured: b.featured }),
+        GB.avatar({ icon: b.icon || (catById[b.cat] && catById[b.cat].icon), featured: b.featured, px: !!b.div, color: b.div && DIVCOL[b.div.color] }),
         GB.el("div", { style: "min-width:0" }, [GB.el("h4", { class: "bc-name", text: b.name }), GB.el("div", { class: "bc-cat", text: GB.catLabel(b.cat) })])
       ]),
       tags,
@@ -335,6 +346,8 @@
     if ((m = /^bots\/([a-z0-9-]+)$/.exec(h))) {
       setCat(m[1], false);
       var s = $("bots"); if (s) s.scrollIntoView({ behavior: initial ? "auto" : "smooth", block: "start" });
+    } else if (h === "pack") {
+      openPack(true);
     } else if ((m = /^bot\/([a-z0-9-]+)$/.exec(h)) && byId[m[1]]) {
       if (initial) { setCat(byId[m[1]].cat, false); }
       openModal(byId[m[1]], true);
@@ -345,10 +358,11 @@
   var dlg = $("botModal"), current = null, lastFocus = null, prevHash = "";
   function fillModal(b) {
     var st = GB.setup(b);
-    var ic = GB.avatar({ icon: b.icon || (catById[b.cat] && catById[b.cat].icon), featured: b.featured });
+    var ic = GB.avatar({ icon: b.icon || (catById[b.cat] && catById[b.cat].icon), featured: b.featured, px: !!b.div, color: b.div && DIVCOL[b.div.color] });
     var head = $("mHead"); head.textContent = "";
     var tags = GB.el("div", { class: "bc-tags", style: "margin-top:6px" });
-    tags.appendChild(GB.el("span", { class: "tag " + (b.featured ? "feat" : "tpl"), text: b.featured ? "Built by Shoaib" : "Ready-to-use template" }));
+    if (b.div) tags.appendChild(GB.el("span", { class: "tag div-" + b.div.color, text: "[" + b.div.n + "] " + b.div.label + " // " + (b.divNo < 10 ? "0" : "") + b.divNo }));
+    else tags.appendChild(GB.el("span", { class: "tag " + (b.featured ? "feat" : "tpl"), text: b.featured ? "Built by Shoaib" : "Ready-to-use template" }));
     if (b.paused) tags.appendChild(GB.el("span", { class: "tag paused", text: "Paused" }));
     var close = GB.el("button", { type: "button", class: "icon-btn m-close", "aria-label": "Close", id: "mClose" }, [GB.icon("i-x")]);
     close.addEventListener("click", function () { dlg.close(); });
@@ -356,7 +370,9 @@
     head.appendChild(GB.el("div", { style: "min-width:0" }, [GB.el("h3", { id: "mTitle", text: b.name }), GB.el("div", { class: "bc-cat", text: GB.catLabel(b.cat) }), tags]));
     head.appendChild(close);
     $("mTag").textContent = b.tag;
-    $("mNote").textContent = b.featured
+    $("mNote").textContent = b.div
+      ? "Part of the One-Person Company pack. Install it on its own, or install the whole 20-bot pack from the org chart. A ready-to-use template: it has no users or reviews yet, and it asks for your approval before anything is sent, paid or deleted."
+      : b.featured
       ? "This is a starter template of the job this bot does in Shoaib's own team. His live bot's private instructions are not published here."
       : "A ready-to-use template written for this directory. Review it, adjust it to your needs and test it before you rely on it. It has no users or reviews yet.";
     var does = $("mDoes"); does.textContent = ""; b.does.forEach(function (x) { does.appendChild(GB.el("li", { text: x })); });
@@ -456,6 +472,107 @@
   $("botSort").addEventListener("change", function (e) { view.sort = e.target.value; renderGrid(true); });
   $("clearSearch").addEventListener("click", function () { $("botSearch").value = ""; view.q = ""; view.cat = "all"; renderGrid(true); history.replaceState(null, "", "#bots"); });
 
+  /* ---- One-Person Company pack: org chart, pack modal, pack downloads ---- */
+  var P = S.pack;
+  var SHARED = [
+    "Human approval before anything is sent, paid, published, deployed or deleted.",
+    "Workers report to the Chief of Staff with a hand-off: TASK, STATUS, OUTPUT, NEEDS APPROVAL.",
+    "Use only data the owner provides. Mark assumptions. Never invent customers, numbers or quotes.",
+    "No passwords, card numbers or keys are ever shared with a bot."
+  ];
+  function pxIcon(b) { var s = GB.icon(b.icon || "i-px-a", "px"); return s; }
+  function renderOrg() {
+    var grid = $("orgGrid");
+    P.divisions.forEach(function (d) {
+      var rows = GB.el("ol", { class: "rows" });
+      d.items.forEach(function (b) {
+        var row = GB.el("button", { type: "button", class: "row", "data-id": b.id, "aria-label": "Install " + b.label + ": " + b.short }, [
+          GB.el("span", { class: "n", text: (b.divNo < 10 ? "0" : "") + b.divNo }),
+          pxIcon(b),
+          GB.el("span", { class: "nm", text: b.label }),
+          GB.el("span", { class: "ds", text: b.short }),
+          GB.el("span", { class: "go", text: "Install" })
+        ]);
+        rows.appendChild(GB.el("li", null, [row]));
+      });
+      grid.appendChild(GB.el("article", { class: "div d-" + d.color }, [
+        GB.el("header", { class: "div-head" }, [
+          GB.el("h3", { class: "div-tag", text: "[" + d.n + "] " + d.label }),
+          GB.el("span", { class: "div-count", text: d.items.length + " BOTS" })
+        ]),
+        rows
+      ]));
+    });
+    grid.addEventListener("click", function (e) {
+      var r = e.target.closest(".row"); if (!r) return;
+      openModal(byId[r.getAttribute("data-id")], false);
+    });
+  }
+  function packSetup() {
+    var json = {
+      format: "grok-bot-team", version: 1, name: P.name, description: P.blurb,
+      sharedRules: SHARED,
+      divisions: P.divisions.map(function (d) { return { number: d.n, name: d.label, bots: d.items.map(function (b) { return b.label; }) }; }),
+      bots: [], exportedFrom: "Grok Bot Team directory (mxhoaib.github.io/grok-bots)"
+    };
+    var md = "# " + P.name + "\n\n" + P.blurb + "\n\n_Ready-to-use templates. Nothing is hosted for you. Test each bot before relying on it._\n\n## Rules shared by all 20 bots\n\n" + SHARED.map(function (x) { return "- " + x; }).join("\n") + "\n\n";
+    var copy = P.name + "\n\nSHARED RULES\n" + SHARED.map(function (x) { return "- " + x; }).join("\n") + "\n";
+    P.divisions.forEach(function (d) {
+      md += "## [" + d.n + "] " + d.label + "\n\n";
+      copy += "\n== [" + d.n + "] " + d.label.toUpperCase() + " ==\n";
+      d.items.forEach(function (b) {
+        var s = GB.setup(b), j = s.json;
+        j.division = d.n + " " + d.label; j.role = b.short;
+        json.bots.push(j);
+        md += s.md.replace(/^# /, "### ") + "\n---\n\n";
+        copy += "\n" + s.copy + "\n";
+      });
+    });
+    return { json: json, md: md, copy: copy };
+  }
+  var pdlg = $("packModal"), pLast = null, pPrev = "";
+  function pstatus(msg, ok) { var s = $("pStatus"); s.textContent = msg; s.className = "status " + (ok === false ? "bad" : "ok"); }
+  function openPack(fromHash) {
+    pLast = document.activeElement;
+    pPrev = fromHash ? "#org" : (location.hash || "");
+    $("pBlurb").textContent = P.blurb;
+    var list = $("pList"); list.textContent = "";
+    P.divisions.forEach(function (d) {
+      list.appendChild(GB.el("div", { class: "pk d-" + d.color }, [
+        GB.el("b", { text: "[" + d.n + "] " + d.label }),
+        GB.el("span", { text: d.items.map(function (b) { return b.label; }).join(", ") })
+      ]));
+    });
+    pstatus("", true);
+    if (!pdlg.open) { if (pdlg.showModal) pdlg.showModal(); else pdlg.setAttribute("open", ""); }
+    history.replaceState(null, "", "#pack");
+    $("pCopy").focus({ preventScroll: true });
+  }
+  pdlg.addEventListener("close", function () {
+    history.replaceState(null, "", pPrev && pPrev !== "#pack" ? pPrev : "#org"); pPrev = "";
+    if (pLast && pLast.focus && document.contains(pLast)) pLast.focus({ preventScroll: true });
+  });
+  pdlg.addEventListener("click", function (e) { if (e.target === pdlg) pdlg.close(); });
+  $("pClose").addEventListener("click", function () { pdlg.close(); });
+  $("pQuote").addEventListener("click", function () { pdlg.close(); });
+  function dlPackJson() { saveFile("one-person-company-pack.json", JSON.stringify(packSetup().json, null, 2), "application/json"); }
+  function dlPackMd() { saveFile("one-person-company-pack.md", packSetup().md, "text/markdown"); }
+  $("pJson").addEventListener("click", function () { dlPackJson(); pstatus("Downloaded one-person-company-pack.json (20 bots).", true); });
+  $("pMd").addEventListener("click", function () { dlPackMd(); pstatus("Downloaded one-person-company-pack.md (20 bots).", true); });
+  $("pCopy").addEventListener("click", function () {
+    copyText(packSetup().copy).then(function () { pstatus("Copied all 20 setups. Paste them one bot at a time.", true); toast("Pack copied"); }, function () { pstatus("Could not copy automatically. Download the .md file instead.", false); });
+  });
+  $("pAdd").addEventListener("click", function () {
+    var added = 0;
+    packBots.forEach(function (b) { if (!isMine(b.id)) { mine.push(b.id); added++; } });
+    saveMine(); refreshMine();
+    pstatus(added ? "Added " + added + " bots to My bots." : "All 20 are already in My bots.", true);
+  });
+  $("packOpen").addEventListener("click", function () { openPack(false); });
+  $("heroPack").addEventListener("click", function () { openPack(false); });
+  $("packJson").addEventListener("click", function () { dlPackJson(); toast("Pack .json downloaded"); });
+  $("packMd").addEventListener("click", function () { dlPackMd(); toast("Pack .md downloaded"); });
+
   /* ---- projects, SEO, nav, misc ---- */
   function renderProjects() {
     var grid = $("projectGrid");
@@ -481,11 +598,6 @@
     document.querySelectorAll("[data-botcount]").forEach(function (e) { e.textContent = String(bots.length); });
     document.querySelectorAll("[data-catcount]").forEach(function (e) { e.textContent = String(S.categories.length); });
     document.querySelectorAll("[data-featcount]").forEach(function (e) { e.textContent = String(bots.filter(function (b) { return b.featured && !b.paused; }).length); });
-    var pills = $("heroPills");
-    S.categories.slice(0, 12).forEach(function (c) {
-      var li = GB.el("li"); var a = GB.el("a", { href: "#bots/" + c.id }, [GB.icon(c.icon), document.createTextNode(c.label)]); li.appendChild(a); pills.appendChild(li);
-    });
-    var more = GB.el("li"); more.appendChild(GB.el("a", { href: "#bots" }, [document.createTextNode("+" + (S.categories.length - 12) + " more")])); pills.appendChild(more);
   }
   function initNav() {
     var t = $("navToggle"), l = $("navLinks");
@@ -537,7 +649,7 @@
   }
 
   $("yr").textContent = new Date().getFullYear();
-  buildCats(); fillCounts(); renderProjects(); injectJsonLd(); initNav(); initReveal(); initSpy(); initCtas(); initBar();
+  buildCats(); fillCounts(); renderOrg(); renderProjects(); injectJsonLd(); initNav(); initReveal(); initSpy(); initCtas(); initBar();
   renderGrid(true); refreshMine();
   window.addEventListener("hashchange", function () { route(false); });
   route(true);
