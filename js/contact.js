@@ -42,7 +42,11 @@
       if (e[p[0]]) p[2].setAttribute("aria-invalid", "true"); else p[2].removeAttribute("aria-invalid");
     });
   }
-  function subject(v) { return "Quote request: " + v.service + (v.pack !== "Not sure yet" ? " (" + v.pack + ")" : "") + " - " + v.name; }
+  function subject(v) {
+    var s = "Quote request: " + v.service + (v.pack !== "Not sure yet" ? " (" + v.pack + ")" : "") + " - " + v.name;
+    if (window.GBContact.offerLine) s += " — " + window.GBContact.offerLine;
+    return s;
+  }
   function body(v) {
     return [
       "Name: " + v.name,
@@ -63,9 +67,19 @@
 
   /* Exposed so every CTA on the page can preselect a service / starting point. */
   window.GBContact = {
+    offerLine: "",
     preselect: function (service, pack) {
       if (service && SERVICES.indexOf(service) !== -1) f.service.value = service;
       if (pack && PACKAGES.indexOf(pack) !== -1) f.pack.value = pack;
+    },
+    setOffer: function (line) {
+      this.offerLine = line || "";
+      if (!this.offerLine) return;
+      var cur = f.msg.value;
+      if (cur.indexOf("Offer:") === -1) {
+        f.msg.value = this.offerLine + (cur ? "\n\n" + cur : "\n\n");
+        $("ccMsg").textContent = f.msg.value.length + "/1200";
+      }
     },
     build: function () { var v = read(); return { values: v, errors: validate(v), url: mailto(v) }; }
   };
